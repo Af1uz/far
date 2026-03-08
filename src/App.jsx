@@ -1925,14 +1925,184 @@
 
 import { useState, useEffect, useRef } from "react";
 
-/* ─── DATA ─────────────────────────────────────────── */
-const PRODUCTS = [
-  { id:1, name:"Cashmere Blazer",  price:"1 290 000", tag:"001", category:"Yengil", material:"100% Cashmere", img:"https://images.unsplash.com/photo-1594938298603-c8148c4b4ae1?w=900&q=90" },
-  { id:2, name:"Wool Overcoat",    price:"2 150 000", tag:"002", category:"Kuzgi",  material:"Pure Wool",    img:"https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=900&q=90" },
-  { id:3, name:"Oxford Shirt",     price:"650 000",   tag:"003", category:"Klassik",material:"Egyptian Cotton",img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=900&q=90" },
-  { id:4, name:"Slim Trousers",    price:"890 000",   tag:"004", category:"Formal", material:"Wool Blend",   img:"https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=900&q=90" },
-  { id:5, name:"Derby Shoes",      price:"980 000",   tag:"005", category:"Aynaviy",material:"Full-grain Leather",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=90" },
-];
+/* ─── BRANCH WORKING HOURS (per-day) ───────────────── */
+const DAYS = ["Du","Se","Ch","Pa","Ju","Sh","Ya"];
+const DAYS_FULL = ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"];
+const WORKING_HOURS = {
+  1: {
+    label: "Toshkent Markaz",
+    schedule: [
+      { open:"09:00", close:"21:00" },
+      { open:"09:00", close:"21:00" },
+      { open:"09:00", close:"21:00" },
+      { open:"09:00", close:"21:00" },
+      { open:"09:00", close:"21:00" },
+      { open:"10:00", close:"21:00" },
+      { open:"10:00", close:"19:00" },
+    ],
+  },
+  2: {
+    label: "Samarqand Filiali",
+    schedule: [
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"10:00", close:"20:00" },
+      { open:"10:00", close:"18:00" },
+    ],
+  },
+  3: {
+    label: "Buxoro Filiali",
+    schedule: [
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"09:00", close:"20:00" },
+      { open:"10:00", close:"19:00" },
+      null,
+    ],
+  },
+  4: {
+    label: "Namangan Filiali",
+    schedule: [
+      { open:"10:00", close:"21:00" },
+      { open:"10:00", close:"21:00" },
+      { open:"10:00", close:"21:00" },
+      { open:"10:00", close:"21:00" },
+      { open:"10:00", close:"21:00" },
+      { open:"10:00", close:"21:00" },
+      { open:"11:00", close:"19:00" },
+    ],
+  },
+  5: {
+    label: "Andijon Filiali",
+    schedule: [
+      { open:"10:00", close:"20:00" },
+      { open:"10:00", close:"20:00" },
+      { open:"10:00", close:"20:00" },
+      { open:"10:00", close:"20:00" },
+      { open:"10:00", close:"20:00" },
+      { open:"10:00", close:"20:00" },
+      null,
+    ],
+  },
+};
+
+/* ─── PRODUCT IMAGES POOL ───────────────────────────── */
+const IMG = {
+  blazers: [
+    "https://images.unsplash.com/photo-1594938298603-c8148c4b4ae1?w=600&q=80",
+    "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&q=80",
+    "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80",
+    "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=600&q=80",
+    "https://images.unsplash.com/photo-1600091166971-7f9faad6c498?w=600&q=80",
+  ],
+  coats: [
+    "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80",
+    "https://images.unsplash.com/photo-1548126032-079a0fb0099d?w=600&q=80",
+    "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80",
+    "https://images.unsplash.com/photo-1520975954732-35dd22299614?w=600&q=80",
+    "https://images.unsplash.com/photo-1609803384069-19f3f52ef46a?w=600&q=80",
+  ],
+  shirts: [
+    "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80",
+    "https://images.unsplash.com/photo-1603252109303-2751441dd157?w=600&q=80",
+    "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600&q=80",
+    "https://images.unsplash.com/photo-1621072156002-e2fccdc0b176?w=600&q=80",
+    "https://images.unsplash.com/photo-1602810316693-3667c854239a?w=600&q=80",
+  ],
+  trousers: [
+    "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&q=80",
+    "https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?w=600&q=80",
+    "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&q=80",
+    "https://images.unsplash.com/photo-1519748771451-a94c596fad67?w=600&q=80",
+    "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=600&q=80",
+  ],
+  shoes: [
+    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
+    "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=600&q=80",
+    "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=600&q=80",
+    "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&q=80",
+    "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&q=80",
+  ],
+  accessories: [
+    "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80",
+    "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=80",
+    "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=600&q=80",
+    "https://images.unsplash.com/photo-1581252584968-0c7e7cf8a9d2?w=600&q=80",
+    "https://images.unsplash.com/photo-1598030473048-fe13a43a98f0?w=600&q=80",
+  ],
+};
+
+/* ─── GENERATE 24 PRODUCTS PER BRANCH ──────────────── */
+function makeBranchProducts(branchId) {
+  const names = {
+    blazers:      ["Cashmere Blazer","Milano Blazer","Classic Blazer","Slim Blazer","Double Blazer"],
+    coats:        ["Wool Overcoat","Trench Coat","Chester Coat","Pea Coat","Camel Coat"],
+    shirts:       ["Oxford Shirt","Linen Shirt","Twill Shirt","Poplin Shirt","Flannel Shirt"],
+    trousers:     ["Slim Trousers","Chino Trousers","Pleated Pants","Jogger Pants","Dress Pants"],
+    shoes:        ["Derby Shoes","Oxford Shoes","Loafer","Brogue Shoes","Chelsea Boots"],
+    accessories:  ["Leather Belt","Wool Scarf","Silk Tie","Leather Wallet","Silver Cufflinks"],
+  };
+  const prices = {
+    blazers:     [1290,1450,980,1100,1650],
+    coats:       [2150,1890,2300,1750,2600],
+    shirts:      [650,580,720,490,610],
+    trousers:    [890,750,920,680,830],
+    shoes:       [980,1150,870,1050,1380],
+    accessories: [320,280,350,290,410],
+  };
+  const materials = {
+    blazers:     ["100% Cashmere","Italian Wool","Pure Cashmere","Wool Blend","Double Wool"],
+    coats:       ["Pure Wool","Gabardine","Cashmere Mix","Navy Wool","Camel Hair"],
+    shirts:      ["Egyptian Cotton","Irish Linen","100% Twill","Fine Poplin","Merino Flannel"],
+    trousers:    ["Wool Blend","Cotton Stretch","Italian Wool","Interlock","Fine Worsted"],
+    shoes:       ["Full-grain Leather","Calfskin","Suede Leather","Burnished Calf","Chelsea Leather"],
+    accessories: ["Full-grain Leather","Lambswool","Pure Silk","Saffiano Leather","Sterling Silver"],
+  };
+
+  const categories = Object.keys(names);
+  const products = [];
+  let id = (branchId - 1) * 100 + 1;
+
+  // 4 items from each category = 24 total
+  categories.forEach((cat, ci) => {
+    for (let i = 0; i < 4; i++) {
+      const idx = (branchId + i + ci) % 5;
+      const priceBase = prices[cat][idx];
+      const priceVariant = priceBase + (branchId * 10) + (i * 20);
+      products.push({
+        id: id++,
+        name: names[cat][idx],
+        price: priceVariant.toLocaleString("ru-RU") + " 000",
+        tag: String(id - 1).padStart(3, "0"),
+        category: cat,
+        material: materials[cat][idx],
+        img: IMG[cat][idx],
+        isNew: (id % 5 === 0),
+        isBestSeller: (id % 7 === 0),
+      });
+    }
+  });
+  return products;
+}
+
+const ALL_BRANCH_PRODUCTS = {};
+[1,2,3,4,5].forEach(bid => { ALL_BRANCH_PRODUCTS[bid] = makeBranchProducts(bid); });
+
+const CATEGORY_LABELS = {
+  blazers: "Blazerlar",
+  coats: "Palto",
+  shirts: "Ko'ylaklar",
+  trousers: "Shim",
+  shoes: "Oyoq kiyim",
+  accessories: "Aksessuarlar",
+};
+
+/* ─── OTHER DATA ─────────────────────────────────────── */
 const WORKERS = [
   { name:"Jasur Karimov",    role:"Senior Stylist",      img:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=90" },
   { name:"Bobur Yusupov",    role:"Brand Manager",       img:"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&q=90" },
@@ -2023,424 +2193,759 @@ function LeafletMap({ activeId, onSelect }) {
   return <div ref={el} style={{ width:"100%", height:"100%", minHeight:"340px" }} />;
 }
 
-/* ─── PRODUCT SHOWCASE (NEW) ──────────────────────────── */
-function ProductShowcase({ isMob, isTab }) {
-  const [active, setActive] = useState(0);
-  const [animating, setAnimating] = useState(false);
-  const [direction, setDirection] = useState(1);
-  const tickerRef = useRef(null);
-
-  const goTo = (idx) => {
-    if (animating || idx === active) return;
-    setDirection(idx > active ? 1 : -1);
-    setAnimating(true);
-    setTimeout(() => {
-      setActive(idx);
-      setAnimating(false);
-    }, 480);
-  };
-
-  const prev = () => goTo((active - 1 + PRODUCTS.length) % PRODUCTS.length);
-  const next = () => goTo((active + 1) % PRODUCTS.length);
-
-  useEffect(() => {
-    const iv = setInterval(() => {
-      setDirection(1);
-      setAnimating(true);
-      setTimeout(() => {
-        setActive(a => (a + 1) % PRODUCTS.length);
-        setAnimating(false);
-      }, 480);
-    }, 5000);
-    return () => clearInterval(iv);
-  }, []);
-
-  const p = PRODUCTS[active];
-
+/* ─── PRODUCT CARD ──────────────────────────────────── */
+function ProductCard({ p, isMob }) {
+  const [hovered, setHovered] = useState(false);
+  const [wished, setWished] = useState(false);
   return (
-    <div style={{ position:"relative", width:"100%", overflow:"hidden" }}>
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position:"relative", background:"#0A0907",
+        cursor:"pointer", overflow:"hidden",
+        border:"1px solid rgba(232,224,208,0.05)",
+        transition:"border-color 0.3s",
+        borderColor: hovered ? "rgba(232,224,208,0.14)" : "rgba(232,224,208,0.05)",
+      }}
+    >
+      {/* image */}
+      <div style={{ position:"relative", overflow:"hidden", aspectRatio:"3/4" }}>
+        <img src={p.img} alt={p.name} loading="lazy" style={{
+          width:"100%", height:"100%", objectFit:"cover", display:"block",
+          filter: hovered ? "brightness(0.72)" : "brightness(0.56)",
+          transform: hovered ? "scale(1.06)" : "scale(1)",
+          transition:"transform 0.7s ease, filter 0.5s ease",
+        }}/>
 
-      {/* ── TICKER STRIP ── */}
-      <div style={{
-        overflow:"hidden", borderBottom:"1px solid rgba(232,224,208,0.06)",
-        background:"rgba(232,224,208,0.015)", padding:"10px 0"
-      }}>
-        <div ref={tickerRef} style={{
-          display:"flex", width:"max-content",
-          animation:"mqAnim 22s linear infinite"
-        }}>
-          {[...Array(3)].flatMap((_,ri) =>
-            PRODUCTS.map((pr,j) => (
-              <span key={`${ri}-${j}`} style={{
-                display:"inline-flex", alignItems:"center", gap:"28px",
-                padding:"0 36px", fontSize:"0.42rem", letterSpacing:"0.44em",
-                textTransform:"uppercase", color:"rgba(232,224,208,0.14)",
-                whiteSpace:"nowrap"
-              }}>
-                {pr.name}
-                <span style={{display:"inline-block",width:"4px",height:"4px",borderRadius:"50%",background:"rgba(232,224,208,0.1)"}}/>
-              </span>
-            ))
+        {/* gradient overlay */}
+        <div style={{
+          position:"absolute", inset:0,
+          background:"linear-gradient(to top, rgba(10,9,7,0.95) 0%, rgba(10,9,7,0.1) 55%)",
+        }}/>
+
+        {/* badges */}
+        <div style={{ position:"absolute", top:"10px", left:"10px", display:"flex", gap:"5px", flexWrap:"wrap" }}>
+          {p.isNew && (
+            <span style={{
+              background:"#E8E0D0", color:"#0E0D0B",
+              fontSize:"0.34rem", letterSpacing:"0.28em",
+              padding:"3px 7px", textTransform:"uppercase", fontWeight:600,
+            }}>Yangi</span>
           )}
+          {p.isBestSeller && (
+            <span style={{
+              border:"1px solid rgba(232,224,208,0.4)", color:"rgba(232,224,208,0.7)",
+              fontSize:"0.34rem", letterSpacing:"0.22em",
+              padding:"3px 7px", textTransform:"uppercase",
+            }}>Top</span>
+          )}
+        </div>
+
+        {/* wishlist */}
+        <button onClick={(e) => { e.stopPropagation(); setWished(w=>!w); }} style={{
+          position:"absolute", top:"10px", right:"10px",
+          background:"rgba(14,13,11,0.6)", border:"1px solid rgba(232,224,208,0.1)",
+          color: wished ? "#E8E0D0" : "rgba(232,224,208,0.3)",
+          width:"30px", height:"30px",
+          display:"flex", alignItems:"center", justifyContent:"center",
+          cursor:"pointer", fontSize:"0.7rem",
+          backdropFilter:"blur(4px)",
+          transition:"all 0.25s",
+          opacity: hovered ? 1 : 0,
+        }}>
+          {wished ? "♥" : "♡"}
+        </button>
+
+        {/* tag */}
+        <span style={{
+          position:"absolute", bottom:"10px", right:"10px",
+          fontSize:"0.36rem", letterSpacing:"0.26em",
+          color:"rgba(232,224,208,0.22)",
+        }}>№{p.tag}</span>
+
+        {/* hover CTA */}
+        <div style={{
+          position:"absolute", bottom:0, left:0, right:0,
+          background:"#E8E0D0", color:"#0E0D0B",
+          padding:"11px", textAlign:"center",
+          fontSize:"0.42rem", letterSpacing:"0.3em",
+          textTransform:"uppercase", fontWeight:600,
+          fontFamily:"'Montserrat',sans-serif",
+          transform: hovered ? "translateY(0)" : "translateY(100%)",
+          transition:"transform 0.32s ease",
+        }}>
+          Buyurtma Berish →
         </div>
       </div>
 
-      {/* ── MAIN SHOWCASE AREA ── */}
-      <div style={{
-        display:"grid",
-        gridTemplateColumns: isMob ? "1fr" : "1fr 1fr",
-        minHeight: isMob ? "auto" : "88vh",
-      }}>
-
-        {/* LEFT — IMAGE PANEL */}
-        <div style={{
-          position:"relative", overflow:"hidden",
-          background:"#080807",
-          height: isMob ? "70vw" : "auto",
-          minHeight: isMob ? "280px" : "500px",
-        }}>
-          {/* background blur ghost */}
-          <div style={{
-            position:"absolute", inset:"-20px",
-            backgroundImage:`url(${p.img})`,
-            backgroundSize:"cover", backgroundPosition:"center",
-            filter:"blur(40px) brightness(0.2) saturate(0.4)",
-            transform: animating
-              ? `translateX(${direction * 60}px) scale(1.06)`
-              : "translateX(0) scale(1.06)",
-            transition:"transform 0.5s ease",
-          }}/>
-
-          {/* main image */}
-          <div style={{
-            position:"absolute", inset:0,
-            display:"flex", alignItems:"center", justifyContent:"center",
-            padding: isMob ? "20px" : "48px",
-          }}>
-            <div style={{
-              width:"100%", height:"100%",
-              position:"relative",
-              opacity: animating ? 0 : 1,
-              transform: animating
-                ? `translateX(${direction * 40}px) scale(0.97)`
-                : "translateX(0) scale(1)",
-              transition:"opacity 0.48s ease, transform 0.48s ease",
-            }}>
-              <img
-                src={p.img} alt={p.name}
-                style={{
-                  width:"100%", height:"100%",
-                  objectFit:"cover", display:"block",
-                  filter:"brightness(0.88) contrast(1.04)",
-                }}
-              />
-              {/* corner decorations */}
-              {["top:0;left:0","top:0;right:0","bottom:0;left:0","bottom:0;right:0"].map((pos,i) => (
-                <div key={i} style={{
-                  position:"absolute", width:"18px", height:"18px",
-                  ...Object.fromEntries(pos.split(";").map(s => s.split(":"))),
-                  borderTop: (i<2) ? "1px solid rgba(232,224,208,0.4)" : "none",
-                  borderBottom: (i>=2) ? "1px solid rgba(232,224,208,0.4)" : "none",
-                  borderLeft: (i===0||i===2) ? "1px solid rgba(232,224,208,0.4)" : "none",
-                  borderRight: (i===1||i===3) ? "1px solid rgba(232,224,208,0.4)" : "none",
-                }}/>
-              ))}
-            </div>
-          </div>
-
-          {/* product number watermark */}
-          <div style={{
-            position:"absolute", bottom:"16px", right:"18px",
-            fontFamily:"'EB Garamond',serif",
-            fontSize:"clamp(4rem,10vw,8rem)",
-            color:"rgba(232,224,208,0.04)",
-            lineHeight:1, userSelect:"none", pointerEvents:"none",
-            fontWeight:400,
-          }}>
-            {p.tag}
-          </div>
-
-          {/* nav arrows */}
-          <button onClick={prev} style={{
-            position:"absolute", left:"16px", top:"50%",
-            transform:"translateY(-50%)",
-            background:"rgba(14,13,11,0.7)", border:"1px solid rgba(232,224,208,0.12)",
-            color:"#E8E0D0", width:"40px", height:"40px",
-            display:"flex", alignItems:"center", justifyContent:"center",
-            cursor:"pointer", fontSize:"1rem", backdropFilter:"blur(4px)",
-            transition:"all 0.2s",
-          }}
-            onMouseEnter={e=>{e.currentTarget.style.background="rgba(232,224,208,0.12)"}}
-            onMouseLeave={e=>{e.currentTarget.style.background="rgba(14,13,11,0.7)"}}
-          >←</button>
-          <button onClick={next} style={{
-            position:"absolute", right:"16px", top:"50%",
-            transform:"translateY(-50%)",
-            background:"rgba(14,13,11,0.7)", border:"1px solid rgba(232,224,208,0.12)",
-            color:"#E8E0D0", width:"40px", height:"40px",
-            display:"flex", alignItems:"center", justifyContent:"center",
-            cursor:"pointer", fontSize:"1rem", backdropFilter:"blur(4px)",
-            transition:"all 0.2s",
-          }}
-            onMouseEnter={e=>{e.currentTarget.style.background="rgba(232,224,208,0.12)"}}
-            onMouseLeave={e=>{e.currentTarget.style.background="rgba(14,13,11,0.7)"}}
-          >→</button>
-        </div>
-
-        {/* RIGHT — INFO PANEL */}
-        <div style={{
-          background:"#0A0907",
-          borderLeft:"1px solid rgba(232,224,208,0.06)",
-          display:"flex", flexDirection:"column",
-          justifyContent:"space-between",
-          padding: isMob ? "32px 20px" : "52px 48px",
-          position:"relative", overflow:"hidden",
-        }}>
-
-          {/* top meta */}
-          <div style={{
-            display:"flex", justifyContent:"space-between", alignItems:"flex-start",
-            marginBottom: isMob ? "28px" : "0",
-          }}>
-            <div>
-              <span style={{
-                fontSize:"0.4rem", letterSpacing:"0.52em", textTransform:"uppercase",
-                color:"rgba(232,224,208,0.2)", display:"block", marginBottom:"4px"
-              }}>Kollekciya 2024</span>
-              <span style={{
-                fontSize:"0.4rem", letterSpacing:"0.32em", textTransform:"uppercase",
-                color:"rgba(232,224,208,0.14)",
-              }}>№ {p.tag}</span>
-            </div>
-            <div style={{
-              border:"1px solid rgba(232,224,208,0.1)", padding:"6px 12px",
-              fontSize:"0.38rem", letterSpacing:"0.28em", textTransform:"uppercase",
-              color:"rgba(232,224,208,0.3)",
-            }}>{p.category}</div>
-          </div>
-
-          {/* center content */}
-          <div style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"center", padding: isMob ? "0" : "40px 0" }}>
-            <div style={{
-              opacity: animating ? 0 : 1,
-              transform: animating ? `translateY(${direction * 20}px)` : "translateY(0)",
-              transition:"opacity 0.44s ease, transform 0.44s ease",
-            }}>
-              <h2 style={{
-                fontFamily:"'EB Garamond',serif",
-                fontSize:`clamp(2.4rem,${isMob?"9":"5"}vw,4.2rem)`,
-                fontWeight:400, color:"#E8E0D0",
-                lineHeight:0.9, marginBottom:"20px",
-                letterSpacing:"-0.01em",
-              }}>
-                {p.name.split(" ").map((word, i) => (
-                  <span key={i} style={{ display:"block", fontStyle: i===1 ? "italic" : "normal" }}>
-                    {word}
-                  </span>
-                ))}
-              </h2>
-
-              {/* divider */}
-              <div style={{
-                width:"32px", height:"1px",
-                background:"rgba(232,224,208,0.2)", margin:"24px 0"
-              }}/>
-
-              {/* material tag */}
-              <div style={{
-                display:"inline-flex", alignItems:"center", gap:"10px",
-                marginBottom:"28px",
-              }}>
-                <span style={{
-                  width:"6px", height:"6px", borderRadius:"50%",
-                  background:"rgba(232,224,208,0.3)", flexShrink:0
-                }}/>
-                <span style={{
-                  fontSize:"0.52rem", letterSpacing:"0.12em",
-                  color:"rgba(232,224,208,0.36)",
-                }}>{p.material}</span>
-              </div>
-
-              {/* price display */}
-              <div style={{ marginBottom:"36px" }}>
-                <span style={{
-                  fontSize:"0.38rem", letterSpacing:"0.42em",
-                  textTransform:"uppercase", color:"rgba(232,224,208,0.22)",
-                  display:"block", marginBottom:"6px"
-                }}>Narx</span>
-                <span style={{
-                  fontFamily:"'EB Garamond',serif",
-                  fontSize:"clamp(1.6rem,4vw,2.8rem)",
-                  color:"#E8E0D0", letterSpacing:"0.04em",
-                }}>
-                  {p.price}
-                  <span style={{
-                    fontSize:"0.6rem", letterSpacing:"0.08em",
-                    color:"rgba(232,224,208,0.3)", marginLeft:"8px"
-                  }}>so'm</span>
-                </span>
-              </div>
-
-              {/* CTA buttons */}
-              <div style={{ display:"flex", gap:"10px", flexWrap:"wrap" }}>
-                <button style={{
-                  flex:1, minWidth:"140px",
-                  background:"#E8E0D0", color:"#0E0D0B",
-                  border:"none", padding:"14px 24px",
-                  fontSize:"0.46rem", letterSpacing:"0.32em",
-                  textTransform:"uppercase", fontFamily:"'Montserrat',sans-serif",
-                  fontWeight:600, cursor:"pointer", transition:"all 0.3s",
-                }}
-                  onMouseEnter={e=>{e.currentTarget.style.background="#fff";e.currentTarget.style.letterSpacing="0.38em"}}
-                  onMouseLeave={e=>{e.currentTarget.style.background="#E8E0D0";e.currentTarget.style.letterSpacing="0.32em"}}
-                >Buyurtma →</button>
-                <button style={{
-                  padding:"14px 20px",
-                  background:"transparent", color:"rgba(232,224,208,0.5)",
-                  border:"1px solid rgba(232,224,208,0.15)",
-                  fontSize:"0.46rem", letterSpacing:"0.28em",
-                  fontFamily:"'Montserrat',sans-serif",
-                  cursor:"pointer", transition:"all 0.3s",
-                }}
-                  onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(232,224,208,0.4)";e.currentTarget.style.color="#E8E0D0"}}
-                  onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(232,224,208,0.15)";e.currentTarget.style.color="rgba(232,224,208,0.5)"}}
-                >♡</button>
-              </div>
-            </div>
-          </div>
-
-          {/* bottom — product navigator dots & list */}
-          <div>
-            {/* Progress bar */}
-            <div style={{
-              width:"100%", height:"1px",
-              background:"rgba(232,224,208,0.07)",
-              marginBottom:"24px", position:"relative",
-            }}>
-              <div style={{
-                position:"absolute", top:0, left:0,
-                height:"100%", background:"rgba(232,224,208,0.4)",
-                width:`${((active+1)/PRODUCTS.length)*100}%`,
-                transition:"width 0.5s ease",
-              }}/>
-            </div>
-
-            {/* Mini product list */}
-            <div style={{ display:"flex", flexDirection:"column", gap:"0" }}>
-              {PRODUCTS.map((pr, i) => (
-                <button key={pr.id} onClick={() => goTo(i)} style={{
-                  display:"flex", alignItems:"center", gap:"14px",
-                  padding:"10px 0",
-                  background:"none", border:"none",
-                  borderBottom: i < PRODUCTS.length-1 ? "1px solid rgba(232,224,208,0.05)" : "none",
-                  cursor:"pointer", textAlign:"left",
-                  opacity: i === active ? 1 : 0.38,
-                  transition:"opacity 0.3s, transform 0.2s",
-                  transform: i === active ? "translateX(6px)" : "translateX(0)",
-                }}>
-                  <span style={{
-                    width:"28px", height:"28px", flexShrink:0,
-                    backgroundImage:`url(${pr.img})`,
-                    backgroundSize:"cover", backgroundPosition:"center",
-                    filter: i === active ? "brightness(0.9)" : "grayscale(1) brightness(0.4)",
-                    transition:"filter 0.4s",
-                  }}/>
-                  <span style={{
-                    fontFamily:"'EB Garamond',serif",
-                    fontSize:"0.8rem", color:"#E8E0D0",
-                    flex:1,
-                  }}>{pr.name}</span>
-                  <span style={{
-                    fontSize:"0.42rem", letterSpacing:"0.08em",
-                    color:"rgba(232,224,208,0.28)",
-                  }}>{pr.price}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* counter */}
-            <div style={{
-              marginTop:"18px",
-              display:"flex", justifyContent:"flex-end",
-              fontSize:"0.42rem", letterSpacing:"0.3em",
-              color:"rgba(232,224,208,0.2)",
-            }}>
-              <span style={{color:"rgba(232,224,208,0.5)"}}>{String(active+1).padStart(2,"0")}</span>
-              <span style={{margin:"0 6px"}}>/</span>
-              <span>{String(PRODUCTS.length).padStart(2,"0")}</span>
-            </div>
-          </div>
-
-          {/* decorative vertical text */}
-          {!isMob && (
-            <div style={{
-              position:"absolute", right:"-2px", top:"50%",
-              transform:"translateY(-50%) rotate(90deg)",
-              fontSize:"0.36rem", letterSpacing:"0.6em",
-              textTransform:"uppercase", color:"rgba(232,224,208,0.06)",
-              whiteSpace:"nowrap", userSelect:"none",
-            }}>
-              Raffini Collection 2024 — Premium Menswear
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ── BOTTOM STRIP: all 5 products horizontal scroll ── */}
-      <div style={{
-        borderTop:"1px solid rgba(232,224,208,0.06)",
-        background:"#080807",
-        display:"flex", overflowX:"auto",
-        scrollbarWidth:"none",
-      }}>
-        {PRODUCTS.map((pr, i) => (
-          <button key={pr.id} onClick={() => goTo(i)} style={{
-            flexShrink:0, flex:1, minWidth: isMob ? "140px" : "0",
-            position:"relative", height: isMob ? "120px" : "160px",
-            border:"none", cursor:"pointer", overflow:"hidden",
-            borderRight: i < PRODUCTS.length-1 ? "1px solid rgba(232,224,208,0.05)" : "none",
-            outline: i === active ? "1px solid rgba(232,224,208,0.25)" : "none",
-            outlineOffset:"-1px",
-          }}>
-            <img src={pr.img} alt={pr.name} style={{
-              width:"100%", height:"100%", objectFit:"cover", display:"block",
-              filter: i === active
-                ? "brightness(0.7) contrast(1.05)"
-                : "brightness(0.25) grayscale(0.6)",
-              transition:"filter 0.5s ease, transform 0.5s ease",
-              transform: i === active ? "scale(1.04)" : "scale(1)",
-            }}/>
-            <div style={{
-              position:"absolute", inset:0,
-              background:"linear-gradient(to top, rgba(14,13,11,0.85) 0%, transparent 55%)",
-              display:"flex", alignItems:"flex-end",
-              padding:"10px 12px",
-            }}>
-              <div>
-                <span style={{
-                  display:"block",
-                  fontFamily:"'EB Garamond',serif",
-                  fontSize:"0.82rem", color:"#E8E0D0",
-                  lineHeight:1, marginBottom:"2px",
-                  opacity: i === active ? 1 : 0.45,
-                  transition:"opacity 0.4s",
-                }}>{pr.name}</span>
-                <span style={{
-                  fontSize:"0.38rem", letterSpacing:"0.06em",
-                  color:"rgba(232,224,208,0.3)",
-                }}>{pr.tag}</span>
-              </div>
-            </div>
-            {i === active && (
-              <div style={{
-                position:"absolute", top:0, left:0, right:0,
-                height:"2px", background:"#E8E0D0",
-              }}/>
-            )}
-          </button>
-        ))}
+      {/* info */}
+      <div style={{ padding: isMob ? "10px 10px 12px" : "12px 14px 16px" }}>
+        <span style={{
+          fontSize:"0.36rem", letterSpacing:"0.3em", textTransform:"uppercase",
+          color:"rgba(232,224,208,0.22)", display:"block", marginBottom:"4px"
+        }}>{p.material}</span>
+        <span style={{
+          fontFamily:"'EB Garamond',serif",
+          fontSize: isMob ? "0.92rem" : "1.05rem",
+          color:"#E8E0D0", display:"block",
+          lineHeight:1.1, marginBottom:"6px",
+        }}>{p.name}</span>
+        <span style={{
+          fontFamily:"'EB Garamond',serif",
+          fontSize:"0.88rem",
+          color:"rgba(232,224,208,0.55)",
+          letterSpacing:"0.04em",
+        }}>{p.price} <span style={{fontSize:"0.55rem",color:"rgba(232,224,208,0.3)"}}>so'm</span></span>
       </div>
     </div>
+  );
+}
+
+/* ─── 3D CSS ICON ────────────────────────────────────── */
+function Icon3D({ type, size = 36 }) {
+  const s = size;
+  const icons = {
+    blazer: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="ig1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#D4C9B0"/>
+            <stop offset="100%" stopColor="#8A7F6A"/>
+          </linearGradient>
+          <linearGradient id="ig1s" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#6B6255"/>
+            <stop offset="100%" stopColor="#3A342C"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 10 L20 7 L32 10 L36 32 L28 32 L20 28 L12 32 L4 32 Z" fill="url(#ig1)" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.6))"/>
+        <path d="M20 7 L32 10 L36 32 L28 32 L20 28 Z" fill="url(#ig1s)" opacity="0.7"/>
+        <path d="M20 7 L20 28 M20 10 Q16 14 15 18" stroke="rgba(232,224,208,0.3)" strokeWidth="0.8" fill="none"/>
+        <circle cx="21" cy="16" r="1.2" fill="rgba(232,224,208,0.5)"/>
+        <circle cx="21" cy="20" r="1.2" fill="rgba(232,224,208,0.5)"/>
+      </svg>
+    ),
+    coat: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="ig2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#C8BCA0"/>
+            <stop offset="100%" stopColor="#7A7060"/>
+          </linearGradient>
+          <linearGradient id="ig2s" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#5A5248"/>
+            <stop offset="100%" stopColor="#2E2820"/>
+          </linearGradient>
+        </defs>
+        <path d="M6 8 L14 5 L20 8 L26 5 L34 8 L36 36 L4 36 Z" fill="url(#ig2)" filter="drop-shadow(0 5px 10px rgba(0,0,0,0.7))"/>
+        <path d="M20 8 L26 5 L34 8 L36 36 L20 36 Z" fill="url(#ig2s)" opacity="0.65"/>
+        <path d="M14 5 Q12 12 12 20 M26 5 Q28 12 28 20" stroke="rgba(232,224,208,0.25)" strokeWidth="0.8" fill="none"/>
+        <path d="M20 8 L20 36" stroke="rgba(232,224,208,0.2)" strokeWidth="0.6" strokeDasharray="2,2"/>
+        <rect x="17" y="14" width="6" height="1.5" rx="0.5" fill="rgba(232,224,208,0.4)"/>
+        <rect x="17" y="18" width="6" height="1.5" rx="0.5" fill="rgba(232,224,208,0.4)"/>
+        <rect x="17" y="22" width="6" height="1.5" rx="0.5" fill="rgba(232,224,208,0.4)"/>
+      </svg>
+    ),
+    shirt: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="ig3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#E8E0D0"/>
+            <stop offset="100%" stopColor="#B8AE98"/>
+          </linearGradient>
+          <linearGradient id="ig3s" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#9A9082"/>
+            <stop offset="100%" stopColor="#6A6258"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 4 L6 10 L10 14 L10 36 L30 36 L30 14 L34 10 L28 4 L22 8 L18 8 Z" fill="url(#ig3)" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.55))"/>
+        <path d="M20 4 L28 4 L34 10 L30 14 L30 36 L20 36 Z" fill="url(#ig3s)" opacity="0.5"/>
+        <path d="M18 8 L22 8 L22 14 L20 16 L18 14 Z" fill="rgba(200,195,180,0.6)"/>
+        <circle cx="20" cy="20" r="1" fill="rgba(100,90,75,0.6)"/>
+        <circle cx="20" cy="24" r="1" fill="rgba(100,90,75,0.6)"/>
+        <circle cx="20" cy="28" r="1" fill="rgba(100,90,75,0.6)"/>
+      </svg>
+    ),
+    trousers: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="ig4" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#B0A890"/>
+            <stop offset="100%" stopColor="#706858"/>
+          </linearGradient>
+          <linearGradient id="ig4s" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#504840"/>
+            <stop offset="100%" stopColor="#302820"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 4 L32 4 L32 10 L24 12 L22 38 L18 38 L16 12 L8 10 Z" fill="url(#ig4)" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.6))"/>
+        <path d="M20 4 L32 4 L32 10 L24 12 L22 38 L20 38 Z" fill="url(#ig4s)" opacity="0.6"/>
+        <path d="M8 8 L32 8" stroke="rgba(232,224,208,0.25)" strokeWidth="0.8"/>
+        <path d="M10 6 L12 6" stroke="rgba(232,224,208,0.4)" strokeWidth="1.5" strokeLinecap="round"/>
+        <path d="M14 6 L16 6" stroke="rgba(232,224,208,0.4)" strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+    ),
+    shoes: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="ig5" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#A89880"/>
+            <stop offset="100%" stopColor="#5A4A38"/>
+          </linearGradient>
+          <linearGradient id="ig5s" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#3A2E20"/>
+            <stop offset="100%" stopColor="#241C12"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="22" cy="31" rx="16" ry="4" fill="rgba(0,0,0,0.4)"/>
+        <path d="M6 24 Q6 16 12 14 L22 12 L30 10 Q36 10 36 17 L36 24 Q36 28 32 29 L8 29 Q6 28 6 24 Z" fill="url(#ig5)" filter="drop-shadow(0 5px 10px rgba(0,0,0,0.7))"/>
+        <path d="M20 12 L30 10 Q36 10 36 17 L36 24 Q36 28 32 29 L20 29 Z" fill="url(#ig5s)" opacity="0.7"/>
+        <path d="M8 20 Q14 18 22 18 Q28 18 34 20" stroke="rgba(232,224,208,0.2)" strokeWidth="0.7" fill="none"/>
+        <path d="M12 24 L30 24" stroke="rgba(232,224,208,0.15)" strokeWidth="0.5" strokeDasharray="2,2"/>
+      </svg>
+    ),
+    accessories: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="ig6" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#C8A850"/>
+            <stop offset="100%" stopColor="#7A6428"/>
+          </linearGradient>
+          <linearGradient id="ig6s" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#9A7830"/>
+            <stop offset="100%" stopColor="#4A3A10"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="16" width="28" height="10" rx="2" fill="url(#ig6)" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.6))"/>
+        <rect x="20" y="16" width="14" height="10" rx="0" fill="url(#ig6s)" opacity="0.65"/>
+        <rect x="15" y="13" width="10" height="4" rx="1" fill="url(#ig6)"/>
+        <rect x="20" y="13" width="5" height="4" rx="0" fill="url(#ig6s)" opacity="0.6"/>
+        <rect x="18" y="19" width="4" height="4" rx="1" fill="rgba(200,168,80,0.8)" stroke="rgba(0,0,0,0.3)" strokeWidth="0.5"/>
+        <path d="M8 21 L15 21 M25 21 L34 21" stroke="rgba(255,255,255,0.2)" strokeWidth="0.6"/>
+      </svg>
+    ),
+    clock: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <radialGradient id="cg1" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stopColor="#3A3832"/>
+            <stop offset="100%" stopColor="#181614"/>
+          </radialGradient>
+        </defs>
+        <circle cx="20" cy="20" r="15" fill="url(#cg1)" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.8))"/>
+        <circle cx="20" cy="20" r="14" fill="none" stroke="rgba(232,224,208,0.15)" strokeWidth="0.5"/>
+        <circle cx="20" cy="20" r="12" fill="none" stroke="rgba(232,224,208,0.06)" strokeWidth="0.3"/>
+        {[0,30,60,90,120,150,180,210,240,270,300,330].map((deg,i) => {
+          const rad = (deg - 90) * Math.PI / 180;
+          const r1 = i%3===0 ? 9 : 10.5; const r2 = 12;
+          return <line key={deg}
+            x1={20 + r1*Math.cos(rad)} y1={20 + r1*Math.sin(rad)}
+            x2={20 + r2*Math.cos(rad)} y2={20 + r2*Math.sin(rad)}
+            stroke={i%3===0 ? "rgba(232,224,208,0.5)" : "rgba(232,224,208,0.2)"}
+            strokeWidth={i%3===0 ? 1 : 0.5}
+          />;
+        })}
+        <line x1="20" y1="20" x2="20" y2="11" stroke="#E8E0D0" strokeWidth="1.2" strokeLinecap="round"/>
+        <line x1="20" y1="20" x2="26" y2="22" stroke="rgba(232,224,208,0.7)" strokeWidth="1" strokeLinecap="round"/>
+        <circle cx="20" cy="20" r="1.5" fill="#E8E0D0"/>
+      </svg>
+    ),
+    pin: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <radialGradient id="pg1" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#C8A080"/>
+            <stop offset="100%" stopColor="#6A4030"/>
+          </radialGradient>
+        </defs>
+        <path d="M20 4 C13 4 8 9 8 15 C8 23 20 36 20 36 C20 36 32 23 32 15 C32 9 27 4 20 4 Z" fill="url(#pg1)" filter="drop-shadow(0 5px 10px rgba(0,0,0,0.7))"/>
+        <path d="M20 4 C27 4 32 9 32 15 C32 23 20 36 20 36 L20 4 Z" fill="rgba(0,0,0,0.25)"/>
+        <circle cx="20" cy="15" r="4.5" fill="rgba(232,224,208,0.9)" filter="drop-shadow(0 1px 3px rgba(0,0,0,0.4))"/>
+        <circle cx="18.5" cy="13.5" r="1.5" fill="rgba(255,255,255,0.7)"/>
+      </svg>
+    ),
+    phone: (
+      <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="phg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#484038"/>
+            <stop offset="100%" stopColor="#201C18"/>
+          </linearGradient>
+        </defs>
+        <rect x="11" y="5" width="18" height="30" rx="3" fill="url(#phg)" filter="drop-shadow(0 5px 10px rgba(0,0,0,0.7))"/>
+        <rect x="12" y="6" width="9" height="28" rx="1" fill="rgba(255,255,255,0.04)"/>
+        <rect x="13" y="9" width="14" height="19" rx="1" fill="rgba(100,160,200,0.15)" stroke="rgba(232,224,208,0.1)" strokeWidth="0.4"/>
+        <rect x="17" y="7" width="6" height="1" rx="0.5" fill="rgba(232,224,208,0.25)"/>
+        <circle cx="20" cy="31" r="1.5" fill="rgba(232,224,208,0.3)"/>
+      </svg>
+    ),
+  };
+  return icons[type] || null;
+}
+
+/* ─── WORKING HOURS WIDGET ──────────────────────────── */
+function WorkingHoursWidget({ branchId, isMob }) {
+  const wh = WORKING_HOURS[branchId];
+  // JS getDay: 0=Sun,1=Mon..6=Sat → map to our index 0=Mon..6=Sun
+  const jsDay = new Date().getDay();
+  const todayIdx = jsDay === 0 ? 6 : jsDay - 1;
+
+  // parse hour string to number for current time check
+  const nowH = new Date().getHours() + new Date().getMinutes() / 60;
+  const todaySched = wh.schedule[todayIdx];
+  const parseH = (s) => { if (!s) return 0; const [h,m] = s.split(":").map(Number); return h + m/60; };
+  const isOpenNow = todaySched && nowH >= parseH(todaySched.open) && nowH < parseH(todaySched.close);
+
+  return (
+    <div style={{
+      background:"rgba(14,13,11,0.7)",
+      border:"1px solid rgba(232,224,208,0.08)",
+      backdropFilter:"blur(12px)",
+      padding: isMob ? "16px" : "20px 24px",
+    }}>
+      {/* header */}
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:"16px" }}>
+        <div style={{ display:"flex", alignItems:"center", gap:"10px" }}>
+          <Icon3D type="clock" size={28}/>
+          <span style={{ fontSize:"0.42rem", letterSpacing:"0.38em", textTransform:"uppercase", color:"rgba(232,224,208,0.4)" }}>
+            Ish Vaqtlari
+          </span>
+        </div>
+        <div style={{
+          display:"flex", alignItems:"center", gap:"6px",
+          padding:"4px 10px",
+          background: isOpenNow ? "rgba(80,160,80,0.12)" : "rgba(160,60,60,0.12)",
+          border:`1px solid ${isOpenNow ? "rgba(80,200,80,0.2)" : "rgba(200,60,60,0.2)"}`,
+        }}>
+          <span style={{
+            width:"5px", height:"5px", borderRadius:"50%",
+            background: isOpenNow ? "#6dcc6d" : "#cc6d6d",
+            boxShadow: isOpenNow ? "0 0 6px rgba(109,204,109,0.7)" : "none",
+          }}/>
+          <span style={{
+            fontSize:"0.38rem", letterSpacing:"0.24em", textTransform:"uppercase",
+            color: isOpenNow ? "rgba(109,204,109,0.9)" : "rgba(204,109,109,0.9)",
+          }}>
+            {isOpenNow ? "Ochiq" : "Yopiq"}
+          </span>
+        </div>
+      </div>
+
+      {/* day-by-day grid */}
+      <div style={{ display:"flex", flexDirection:"column", gap:"2px" }}>
+        {DAYS.map((d, i) => {
+          const sched = wh.schedule[i];
+          const isToday = i === todayIdx;
+          return (
+            <div key={d} style={{
+              display:"grid",
+              gridTemplateColumns:"32px 1fr auto",
+              alignItems:"center",
+              padding:"7px 10px",
+              background: isToday ? "rgba(232,224,208,0.06)" : "transparent",
+              borderLeft: isToday ? "2px solid rgba(232,224,208,0.35)" : "2px solid transparent",
+              gap:"10px",
+            }}>
+              <span style={{
+                fontSize:"0.4rem", letterSpacing:"0.22em", textTransform:"uppercase",
+                color: isToday ? "#E8E0D0" : "rgba(232,224,208,0.3)",
+                fontWeight: isToday ? 600 : 400,
+              }}>{d}</span>
+              <span style={{
+                fontSize:"0.38rem", letterSpacing:"0.1em",
+                color: isToday ? "rgba(232,224,208,0.5)" : "rgba(232,224,208,0.18)",
+                overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap",
+              }}>{DAYS_FULL[i]}</span>
+              {sched ? (
+                <span style={{
+                  fontSize:"0.45rem", letterSpacing:"0.06em",
+                  color: isToday ? "#E8E0D0" : "rgba(232,224,208,0.45)",
+                  whiteSpace:"nowrap", fontFamily:"'EB Garamond',serif", fontSize:"0.78rem",
+                }}>
+                  {sched.open} – {sched.close}
+                </span>
+              ) : (
+                <span style={{
+                  fontSize:"0.38rem", letterSpacing:"0.2em", textTransform:"uppercase",
+                  color:"rgba(200,60,60,0.6)",
+                }}>Yopiq</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ─── PRODUCTS SECTION ───────────────────────────────── */
+function ProductsSection({ isMob, isTab }) {
+  const [activeBranch, setActiveBranch] = useState(1);
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [sortBy, setSortBy] = useState("default");
+  const [visibleCount, setVisibleCount] = useState(12);
+  const [transitioning, setTransitioning] = useState(false);
+  const [showHours, setShowHours] = useState(false);
+
+  const branch = BRANCHES.find(b => b.id === activeBranch);
+  const hours  = WORKING_HOURS[activeBranch];
+  const allProducts = ALL_BRANCH_PRODUCTS[activeBranch];
+
+  const categories = ["all", ...Object.keys(CATEGORY_LABELS)];
+
+  let filtered = activeCategory === "all"
+    ? allProducts
+    : allProducts.filter(p => p.category === activeCategory);
+
+  if (sortBy === "price-asc") filtered = [...filtered].sort((a,b) => parseInt(a.price.replace(/\D/g,"")) - parseInt(b.price.replace(/\D/g,"")));
+  if (sortBy === "price-desc") filtered = [...filtered].sort((a,b) => parseInt(b.price.replace(/\D/g,"")) - parseInt(a.price.replace(/\D/g,"")));
+  if (sortBy === "new") filtered = [...filtered].filter(p => p.isNew).concat(filtered.filter(p => !p.isNew));
+
+  const shown = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+
+  const switchBranch = (id) => {
+    if (id === activeBranch) return;
+    setTransitioning(true);
+    setTimeout(() => {
+      setActiveBranch(id);
+      setActiveCategory("all");
+      setVisibleCount(12);
+      setShowHours(false);
+      setTransitioning(false);
+    }, 300);
+  };
+
+  const cols = isMob ? 2 : isTab ? 3 : 4;
+  const CAT_ICONS = { all:"blazer", blazers:"blazer", coats:"coat", shirts:"shirt", trousers:"trousers", shoes:"shoes", accessories:"accessories" };
+
+  // today open/close for status badge
+  const jsDay = new Date().getDay();
+  const todayIdx = jsDay === 0 ? 6 : jsDay - 1;
+  const todaySched = hours.schedule[todayIdx];
+  const nowH = new Date().getHours() + new Date().getMinutes()/60;
+  const parseH = (s) => { if(!s) return 0; const [h,m] = s.split(":").map(Number); return h+m/60; };
+  const isOpenNow = todaySched && nowH >= parseH(todaySched.open) && nowH < parseH(todaySched.close);
+
+  return (
+    <section id="products" style={{ background:"#0E0D0B" }}>
+      <style>{`
+        .cat-btn { transition: all 0.22s ease; }
+        .cat-btn:hover .cat-icon-wrap { transform: translateY(-3px) scale(1.08); }
+        .branch-tab:hover { background: rgba(232,224,208,0.03) !important; }
+        .hours-toggle:hover { border-color: rgba(232,224,208,0.3) !important; color: rgba(232,224,208,0.7) !important; }
+      `}</style>
+
+      {/* ══ SECTION HEADING ══ */}
+      <div style={{ padding: isMob ? "56px 16px 0" : "96px 48px 0", borderBottom:"1px solid rgba(232,224,208,0.07)" }}>
+        <div style={{ maxWidth:"1400px", margin:"0 auto" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", flexWrap:"wrap", gap:"16px", marginBottom:"44px" }}>
+            <div>
+              <span style={{ fontSize:"0.42rem", letterSpacing:"0.52em", textTransform:"uppercase", color:"rgba(232,224,208,0.2)", display:"block", marginBottom:"14px" }}>
+                — Kollekciya 2024
+              </span>
+              <h2 style={{ fontFamily:"'EB Garamond',serif", fontSize:"clamp(2.4rem,6vw,5.5rem)", fontWeight:400, color:"#E8E0D0", lineHeight:0.88 }}>
+                Filial<br/><em style={{fontStyle:"italic"}}>Mahsulotlari</em>
+              </h2>
+            </div>
+            <div style={{ display:"flex", alignItems:"center", gap:"12px", flexWrap:"wrap" }}>
+              {/* open/close badge */}
+              <div style={{
+                display:"flex", alignItems:"center", gap:"7px", padding:"7px 14px",
+                border:`1px solid ${isOpenNow ? "rgba(80,200,80,0.2)" : "rgba(200,60,60,0.2)"}`,
+                background: isOpenNow ? "rgba(80,160,80,0.07)" : "rgba(160,60,60,0.07)",
+              }}>
+                <span style={{ width:"6px", height:"6px", borderRadius:"50%", background: isOpenNow ? "#6dcc6d" : "#cc6d6d", boxShadow: isOpenNow ? "0 0 8px rgba(109,204,109,0.7)" : "none" }}/>
+                <span style={{ fontSize:"0.4rem", letterSpacing:"0.26em", textTransform:"uppercase", color: isOpenNow ? "rgba(109,204,109,0.9)" : "rgba(204,109,109,0.9)" }}>
+                  {isOpenNow ? "Hozir Ochiq" : "Hozir Yopiq"}
+                </span>
+              </div>
+              {/* toggle hours button */}
+              <button className="hours-toggle" onClick={()=>setShowHours(h=>!h)} style={{
+                background:"transparent", border:"1px solid rgba(232,224,208,0.12)",
+                color:"rgba(232,224,208,0.4)", padding:"7px 16px",
+                fontSize:"0.4rem", letterSpacing:"0.28em", textTransform:"uppercase",
+                fontFamily:"'Montserrat',sans-serif", cursor:"pointer",
+                display:"flex", alignItems:"center", gap:"7px",
+                transition:"all 0.25s",
+              }}>
+                <Icon3D type="clock" size={16}/>
+                {showHours ? "Yopish" : "Vaqtlar"}
+              </button>
+            </div>
+          </div>
+
+          {/* ── BRANCH TABS ── */}
+          <div style={{ display:"flex", overflowX:"auto", scrollbarWidth:"none", marginBottom:"-1px" }}>
+            {BRANCHES.map(b => (
+              <button key={b.id} className="branch-tab" onClick={() => switchBranch(b.id)} style={{
+                flexShrink:0, padding: isMob ? "12px 14px" : "14px 26px",
+                background:"none", border:"none", cursor:"pointer",
+                borderBottom: activeBranch === b.id ? "2px solid #E8E0D0" : "2px solid transparent",
+                display:"flex", flexDirection:"column", alignItems:"center", gap:"3px",
+                transition:"all 0.25s",
+              }}>
+                <span style={{
+                  fontFamily:"'EB Garamond',serif", fontSize: isMob ? "0.9rem" : "1.08rem",
+                  color: activeBranch === b.id ? "#E8E0D0" : "rgba(232,224,208,0.3)",
+                  transition:"color 0.25s", lineHeight:1, whiteSpace:"nowrap",
+                }}>{b.city}</span>
+                {!isMob && (
+                  <span style={{
+                    fontSize:"0.34rem", letterSpacing:"0.18em", textTransform:"uppercase",
+                    color: activeBranch === b.id ? "rgba(232,224,208,0.38)" : "rgba(232,224,208,0.13)",
+                    whiteSpace:"nowrap",
+                  }}>{b.name}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ══ WORKING HOURS PANEL (collapsible) ══ */}
+      <div style={{
+        maxWidth:"1400px", margin:"0 auto",
+        padding: showHours ? (isMob ? "20px 16px" : "24px 48px") : "0",
+        height: showHours ? "auto" : "0",
+        overflow:"hidden",
+        opacity: showHours ? 1 : 0,
+        transition:"opacity 0.3s ease, padding 0.3s ease",
+        borderBottom: showHours ? "1px solid rgba(232,224,208,0.07)" : "none",
+      }}>
+        <div style={{
+          display:"grid",
+          gridTemplateColumns: isMob ? "1fr" : isTab ? "1fr 1fr" : "repeat(5,1fr)",
+          gap:"8px",
+        }}>
+          {BRANCHES.map(b => (
+            <div key={b.id} style={{
+              border: activeBranch === b.id ? "1px solid rgba(232,224,208,0.18)" : "1px solid rgba(232,224,208,0.06)",
+              background: activeBranch === b.id ? "rgba(232,224,208,0.03)" : "transparent",
+              transition:"all 0.3s",
+              cursor:"pointer",
+            }} onClick={() => switchBranch(b.id)}>
+              {/* branch header */}
+              <div style={{ padding:"12px 14px 8px", borderBottom:"1px solid rgba(232,224,208,0.06)", display:"flex", alignItems:"center", gap:"8px" }}>
+                <Icon3D type="pin" size={20}/>
+                <div>
+                  <div style={{ fontFamily:"'EB Garamond',serif", fontSize:"0.9rem", color: activeBranch === b.id ? "#E8E0D0" : "rgba(232,224,208,0.5)", lineHeight:1 }}>{b.city}</div>
+                  <div style={{ fontSize:"0.36rem", letterSpacing:"0.1em", color:"rgba(232,224,208,0.2)", marginTop:"2px" }}>{b.addr}</div>
+                </div>
+              </div>
+              {/* mini schedule */}
+              <div style={{ padding:"8px 14px 10px" }}>
+                {DAYS.map((d, i) => {
+                  const sched = WORKING_HOURS[b.id].schedule[i];
+                  const jsDay = new Date().getDay();
+                  const todayI = jsDay === 0 ? 6 : jsDay - 1;
+                  const isToday = i === todayI;
+                  return (
+                    <div key={d} style={{
+                      display:"grid", gridTemplateColumns:"20px 1fr auto",
+                      gap:"6px", alignItems:"center",
+                      padding:"3px 4px",
+                      background: isToday ? "rgba(232,224,208,0.05)" : "transparent",
+                      borderLeft: isToday ? "1px solid rgba(232,224,208,0.25)" : "1px solid transparent",
+                    }}>
+                      <span style={{ fontSize:"0.36rem", letterSpacing:"0.16em", textTransform:"uppercase", color: isToday ? "#E8E0D0" : "rgba(232,224,208,0.25)", fontWeight: isToday ? 600 : 400 }}>{d}</span>
+                      <span/>
+                      {sched ? (
+                        <span style={{ fontSize:"0.44rem", color: isToday ? "rgba(232,224,208,0.9)" : "rgba(232,224,208,0.35)", whiteSpace:"nowrap", fontFamily:"'EB Garamond',serif" }}>
+                          {sched.open}–{sched.close}
+                        </span>
+                      ) : (
+                        <span style={{ fontSize:"0.34rem", letterSpacing:"0.16em", textTransform:"uppercase", color:"rgba(200,60,60,0.55)" }}>Yopiq</span>
+                      )}
+                    </div>
+                  );
+                })}
+                <div style={{ marginTop:"8px", display:"flex", alignItems:"center", gap:"6px" }}>
+                  <Icon3D type="phone" size={14}/>
+                  <span style={{ fontSize:"0.38rem", color:"rgba(232,224,208,0.25)", letterSpacing:"0.04em" }}>{b.phone}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ══ BRANCH INFO BAR ══ */}
+      <div style={{
+        borderBottom:"1px solid rgba(232,224,208,0.07)", background:"rgba(232,224,208,0.012)",
+        opacity: transitioning ? 0 : 1, transition:"opacity 0.3s",
+      }}>
+        <div style={{
+          maxWidth:"1400px", margin:"0 auto", padding: isMob ? "12px 16px" : "12px 48px",
+          display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:"12px",
+        }}>
+          <div style={{ display:"flex", alignItems:"center", gap:"18px", flexWrap:"wrap" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:"7px" }}>
+              <Icon3D type="pin" size={18}/>
+              <span style={{ fontSize:"0.5rem", color:"rgba(232,224,208,0.42)", letterSpacing:"0.04em" }}>{branch.addr}</span>
+            </div>
+            <div style={{ display:"flex", alignItems:"center", gap:"7px" }}>
+              <Icon3D type="phone" size={18}/>
+              <span style={{ fontSize:"0.5rem", color:"rgba(232,224,208,0.42)", letterSpacing:"0.04em" }}>{branch.phone}</span>
+            </div>
+            {todaySched && (
+              <div style={{ display:"flex", alignItems:"center", gap:"7px" }}>
+                <Icon3D type="clock" size={18}/>
+                <span style={{ fontSize:"0.5rem", color:"rgba(232,224,208,0.42)", letterSpacing:"0.04em" }}>
+                  Bugun: {todaySched.open} – {todaySched.close}
+                </span>
+              </div>
+            )}
+          </div>
+          <span style={{ fontSize:"0.42rem", letterSpacing:"0.3em", textTransform:"uppercase", color:"rgba(232,224,208,0.18)" }}>
+            {filtered.length} ta mahsulot
+          </span>
+        </div>
+      </div>
+
+      {/* ══ CATEGORY FILTERS with 3D ICONS ══ */}
+      <div style={{
+        borderBottom:"1px solid rgba(232,224,208,0.07)",
+        position:"sticky", top: isMob ? "58px" : "66px",
+        zIndex:100, background:"rgba(14,13,11,0.97)", backdropFilter:"blur(12px)",
+      }}>
+        <div style={{ maxWidth:"1400px", margin:"0 auto", padding: isMob ? "0 6px" : "0 48px", display:"flex", alignItems:"stretch", justifyContent:"space-between" }}>
+          <div style={{ display:"flex", overflowX:"auto", scrollbarWidth:"none", flex:1 }}>
+            {(["all", ...Object.keys(CATEGORY_LABELS)]).map(cat => {
+              const isActive = activeCategory === cat;
+              return (
+                <button key={cat} className="cat-btn" onClick={() => { setActiveCategory(cat); setVisibleCount(12); }} style={{
+                  flexShrink:0, padding: isMob ? "10px 10px" : "12px 18px",
+                  background:"none", border:"none", cursor:"pointer",
+                  borderBottom: isActive ? "1px solid #E8E0D0" : "1px solid transparent",
+                  display:"flex", flexDirection:"column", alignItems:"center", gap:"5px",
+                  marginBottom:"-1px",
+                }}>
+                  <div className="cat-icon-wrap" style={{
+                    transition:"transform 0.3s ease",
+                    filter: isActive ? "none" : "grayscale(0.6) brightness(0.5)",
+                  }}>
+                    <Icon3D type={CAT_ICONS[cat]} size={isMob ? 22 : 28}/>
+                  </div>
+                  <span style={{
+                    fontSize:"0.36rem", letterSpacing:"0.22em", textTransform:"uppercase",
+                    color: isActive ? "#E8E0D0" : "rgba(232,224,208,0.28)",
+                    whiteSpace:"nowrap", transition:"color 0.2s",
+                  }}>
+                    {cat === "all" ? "Hammasi" : CATEGORY_LABELS[cat]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {!isMob && (
+            <div style={{ flexShrink:0, display:"flex", alignItems:"center", paddingLeft:"16px", borderLeft:"1px solid rgba(232,224,208,0.06)" }}>
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{
+                background:"transparent", border:"1px solid rgba(232,224,208,0.1)",
+                color:"rgba(232,224,208,0.4)", padding:"6px 12px",
+                fontSize:"0.4rem", letterSpacing:"0.2em", fontFamily:"'Montserrat',sans-serif",
+                cursor:"pointer", outline:"none",
+              }}>
+                <option value="default" style={{background:"#0E0D0B"}}>Saralash</option>
+                <option value="price-asc" style={{background:"#0E0D0B"}}>Arzon →</option>
+                <option value="price-desc" style={{background:"#0E0D0B"}}>Qimmat →</option>
+                <option value="new" style={{background:"#0E0D0B"}}>Yangilar</option>
+              </select>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ══ BRANCH HERO BANNER ══ */}
+      <div style={{
+        maxWidth:"1400px", margin:"0 auto",
+        padding: isMob ? "20px 16px 0" : "28px 48px 0",
+        opacity: transitioning ? 0 : 1, transition:"opacity 0.3s",
+      }}>
+        <div style={{ position:"relative", overflow:"hidden", height: isMob ? "130px" : "190px", marginBottom: isMob ? "20px" : "28px" }}>
+          <img src={branch.img} alt={branch.city} style={{ width:"100%", height:"100%", objectFit:"cover", filter:"brightness(0.28) saturate(0.4)", display:"block" }}/>
+          <div style={{
+            position:"absolute", inset:0,
+            background:"linear-gradient(90deg, rgba(14,13,11,0.96) 0%, rgba(14,13,11,0.4) 55%, rgba(14,13,11,0.1) 100%)",
+            display:"flex", alignItems:"center", padding: isMob ? "0 20px" : "0 40px",
+            justifyContent:"space-between",
+          }}>
+            <div>
+              <span style={{ fontSize:"0.36rem", letterSpacing:"0.5em", textTransform:"uppercase", color:"rgba(232,224,208,0.28)", display:"block", marginBottom:"6px" }}>
+                Filial Kollekciyasi
+              </span>
+              <div style={{ fontFamily:"'EB Garamond',serif", fontSize: isMob ? "1.9rem" : "2.8rem", color:"#E8E0D0", lineHeight:1, fontWeight:400 }}>
+                {branch.city}
+              </div>
+              <div style={{ fontSize:"0.46rem", color:"rgba(232,224,208,0.38)", letterSpacing:"0.06em", marginTop:"5px" }}>
+                {allProducts.length} ta mahsulot
+              </div>
+            </div>
+            {/* today hours on banner */}
+            {!isMob && todaySched && (
+              <div style={{ textAlign:"right", paddingRight:"8px" }}>
+                <div style={{ display:"flex", alignItems:"center", gap:"8px", justifyContent:"flex-end", marginBottom:"6px" }}>
+                  <Icon3D type="clock" size={22}/>
+                  <span style={{ fontSize:"0.38rem", letterSpacing:"0.32em", textTransform:"uppercase", color:"rgba(232,224,208,0.35)" }}>Bugun</span>
+                </div>
+                <div style={{ fontFamily:"'EB Garamond',serif", fontSize:"1.6rem", color:"#E8E0D0", lineHeight:1 }}>
+                  {todaySched.open} – {todaySched.close}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ══ PRODUCT GRID ══ */}
+      <div style={{
+        maxWidth:"1400px", margin:"0 auto",
+        padding: isMob ? "0 16px 64px" : "0 48px 96px",
+        opacity: transitioning ? 0 : 1, transition:"opacity 0.3s",
+      }}>
+        {shown.length === 0 ? (
+          <div style={{ textAlign:"center", padding:"80px 0", color:"rgba(232,224,208,0.3)" }}>
+            <div style={{ fontFamily:"'EB Garamond',serif", fontSize:"2rem", marginBottom:"12px" }}>Mahsulot topilmadi</div>
+            <p style={{ fontSize:"0.52rem", letterSpacing:"0.08em" }}>Boshqa kategoriya tanlang</p>
+          </div>
+        ) : (
+          <>
+            <div style={{ display:"grid", gridTemplateColumns:`repeat(${cols}, 1fr)`, gap: isMob ? "8px" : "12px" }}>
+              {shown.map((p, i) => (
+                <div key={p.id} style={{ animation:`fadeUp 0.4s ease ${(i % cols) * 0.06}s both` }}>
+                  <ProductCard p={p} isMob={isMob}/>
+                </div>
+              ))}
+            </div>
+            <div style={{ marginTop:"48px", textAlign:"center" }}>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"16px", marginBottom:"20px" }}>
+                <div style={{ flex:1, maxWidth:"200px", height:"1px", background:"rgba(232,224,208,0.07)" }}/>
+                <span style={{ fontSize:"0.42rem", letterSpacing:"0.32em", textTransform:"uppercase", color:"rgba(232,224,208,0.22)" }}>
+                  {shown.length} / {filtered.length}
+                </span>
+                <div style={{ flex:1, maxWidth:"200px", height:"1px", background:"rgba(232,224,208,0.07)" }}/>
+              </div>
+              <div style={{ width:"240px", height:"1px", background:"rgba(232,224,208,0.08)", margin:"0 auto 24px", position:"relative" }}>
+                <div style={{ position:"absolute", top:0, left:0, height:"100%", background:"rgba(232,224,208,0.45)", width:`${(shown.length/filtered.length)*100}%`, transition:"width 0.4s" }}/>
+              </div>
+              {hasMore && (
+                <button onClick={() => setVisibleCount(v => v + 8)} style={{
+                  border:"1px solid rgba(232,224,208,0.2)", background:"transparent",
+                  color:"rgba(232,224,208,0.6)", padding:"14px 40px",
+                  fontSize:"0.44rem", letterSpacing:"0.36em", textTransform:"uppercase",
+                  fontFamily:"'Montserrat',sans-serif", cursor:"pointer", transition:"all 0.3s",
+                }}
+                  onMouseEnter={e => { e.currentTarget.style.background="#E8E0D0"; e.currentTarget.style.color="#0E0D0B"; e.currentTarget.style.borderColor="#E8E0D0"; }}
+                  onMouseLeave={e => { e.currentTarget.style.background="transparent"; e.currentTarget.style.color="rgba(232,224,208,0.6)"; e.currentTarget.style.borderColor="rgba(232,224,208,0.2)"; }}
+                >
+                  Ko'proq Ko'rish →
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -2454,7 +2959,6 @@ export default function Raffini() {
   const w = useWindowWidth();
   const isMob  = w <= 640;
   const isTab  = w <= 960;
-  const isMd   = w <= 1200;
   const px     = isMob ? "16px" : isTab ? "22px" : "48px";
   const activeBranch = BRANCHES.find(b=>b.id===activePin);
 
@@ -2488,12 +2992,13 @@ export default function Raffini() {
         body{background:#0E0D0B;overflow-x:hidden}
         ::-webkit-scrollbar{width:2px}
         ::-webkit-scrollbar-thumb{background:#2a2a2a}
+        select option{background:#0E0D0B;color:#E8E0D0}
 
         @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
         @keyframes lineGrow{from{height:0;opacity:0}to{height:52px;opacity:1}}
-        @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
         @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-        @keyframes mqAnim{from{transform:translateX(0)}to{transform:translateX(-33.33%)}}
+        @keyframes mqAnim{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @keyframes scrollPulse{0%{height:0;opacity:0}60%{height:44px;opacity:1}100%{height:44px;opacity:0}}
 
         .ri{position:fixed;inset:0;z-index:9999;background:#0E0D0B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 1.1s,visibility 1.1s}
@@ -2541,10 +3046,6 @@ export default function Raffini() {
         .mq-track{display:flex;width:max-content;animation:mqAnim 30s linear infinite}
         .mq-item{display:flex;align-items:center;gap:40px;padding:0 40px;font-size:0.48rem;letter-spacing:0.46em;text-transform:uppercase;color:rgba(232,224,208,0.18);white-space:nowrap}
         .mq-dot{width:3px;height:3px;border-radius:50%;background:rgba(232,224,208,0.14);flex-shrink:0}
-
-        .sec-lbl{font-size:0.44rem;letter-spacing:0.5em;text-transform:uppercase;color:rgba(232,224,208,0.18);display:block;margin-bottom:20px}
-        .sec-h2{font-family:'EB Garamond',serif;font-size:clamp(2.2rem,5vw,5rem);font-weight:400;color:#E8E0D0;line-height:0.92}
-        .sec-h2 em{font-style:italic}
 
         .wcard{background:#0E0D0B;overflow:hidden}
         .wimg{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;filter:grayscale(100%) brightness(0.66);transition:all 0.6s}
@@ -2599,9 +3100,6 @@ export default function Raffini() {
         .ft-pol{display:flex;gap:14px}
         .ft-pol a{font-size:0.48rem;color:rgba(232,224,208,0.12);text-decoration:none;transition:color 0.2s}
         .ft-pol a:hover{color:rgba(232,224,208,0.4)}
-        
-        /* hide scrollbar for product strip */
-        .prod-strip::-webkit-scrollbar{display:none}
       `}</style>
 
       {/* ══ INTRO ══ */}
@@ -2630,12 +3128,7 @@ export default function Raffini() {
         <div style={{display:"flex",alignItems:"center",gap:"16px"}}>
           {!isTab && <span className="nav-tag">Erkaklar Do'koni</span>}
           {isTab && (
-            <button
-              className={`burger${menuOpen?" open":""}`}
-              onClick={()=>setMenuOpen(m=>!m)}
-              aria-label="Menu"
-              style={{display:"flex"}}
-            >
+            <button className={`burger${menuOpen?" open":""}`} onClick={()=>setMenuOpen(m=>!m)} aria-label="Menu" style={{display:"flex"}}>
               <span/><span/><span/>
             </button>
           )}
@@ -2643,28 +3136,22 @@ export default function Raffini() {
       </nav>
 
       {/* ══ HERO ══ */}
-      <section id="hero" className="hero">
+      <section id="hero" style={{position:"relative",width:"100%",height:"100svh",minHeight:"500px",display:"flex",alignItems:"flex-end",overflow:"hidden"}}>
         <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1800&q=90" alt="hero" className="hero-bg"/>
         <div className="hero-vign"/>
-        <div style={{
-          position:"relative",zIndex:2,width:"100%",
-          padding:`0 ${px} ${isMob?"48px":"68px"}`,
-          display:"flex",alignItems:"flex-end",
-          justifyContent:"space-between",gap:"20px",
-          animation:"fadeUp 1s ease 1.3s both",
-        }}>
+        <div style={{position:"relative",zIndex:2,width:"100%",padding:`0 ${px} ${isMob?"48px":"68px"}`,display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:"20px",animation:"fadeUp 1s ease 1.3s both"}}>
           <div>
             <div style={{fontSize:"0.46rem",letterSpacing:"0.46em",textTransform:"uppercase",color:"rgba(232,224,208,0.38)",marginBottom:"14px"}}>
               Premium Erkaklar Kiyimi — O'zbekiston
             </div>
-            <h1 style={{fontFamily:"'EB Garamond',serif",fontSize:`clamp(${isMob?"2.4rem":"3rem"},9vw,8.5rem)`,fontWeight:400,lineHeight:0.88,color:"#E8E0D0",letterSpacing:"0.01em"}}>
+            <h1 style={{fontFamily:"'EB Garamond',serif",fontSize:`clamp(${isMob?"2.4rem":"3rem"},9vw,8.5rem)`,fontWeight:400,lineHeight:0.88,color:"#E8E0D0"}}>
               Sifatli<br/><em>Erkak</em><br/>Uslubi
             </h1>
           </div>
           {!isTab && (
             <div style={{flexShrink:0,textAlign:"right",paddingBottom:"4px",maxWidth:"265px"}}>
               <p style={{fontSize:"0.62rem",lineHeight:2,color:"rgba(232,224,208,0.44)",marginBottom:"22px",letterSpacing:"0.04em"}}>
-                O'zbekiston bo'ylab 5 ta filialda premium erkaklar kiyimi. Har bir tikuv — did va mahorat namunasi.
+                O'zbekiston bo'ylab 5 ta filialda premium erkaklar kiyimi.
               </p>
               <button className="btn" onClick={()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>
                 Kollekciyani Ko'rish
@@ -2676,17 +3163,9 @@ export default function Raffini() {
       </section>
 
       {/* ══ STATS ══ */}
-      <div style={{
-        display:"grid",
-        gridTemplateColumns:`repeat(${isMob?"2":"4"},1fr)`,
-        borderTop:"1px solid rgba(232,224,208,0.07)",
-      }}>
+      <div style={{display:"grid",gridTemplateColumns:`repeat(${isMob?"2":"4"},1fr)`,borderTop:"1px solid rgba(232,224,208,0.07)"}}>
         {[{n:5,s:"",l:"Filial"},{n:2400,s:"+",l:"Mijozlar"},{n:120,s:"+",l:"Mahsulot"},{n:6,s:"",l:"Yil Tajriba"}].map(({n,s,l},i)=>(
-          <div key={l} className="stat" style={{
-            padding:`${isMob?"28px":"46px"} 12px`,
-            borderRight: (isMob ? i%2!==1 : i!==3) ? "1px solid rgba(232,224,208,0.07)" : "none",
-            borderTop: (isMob && i>=2) ? "1px solid rgba(232,224,208,0.07)" : "none",
-          }}>
+          <div key={l} className="stat" style={{padding:`${isMob?"28px":"46px"} 12px`,borderRight:(isMob?i%2!==1:i!==3)?"1px solid rgba(232,224,208,0.07)":"none",borderTop:(isMob&&i>=2)?"1px solid rgba(232,224,208,0.07)":"none"}}>
             <span className="stat-n" style={{fontSize:isMob?"2.6rem":"3.4rem"}}><N n={n} s={s}/></span>
             <span className="stat-l">{l}</span>
           </div>
@@ -2704,32 +3183,8 @@ export default function Raffini() {
         </div>
       </div>
 
-      {/* ══ PRODUCTS — NEW SHOWCASE ══ */}
-      <section id="products" style={{borderTop:"1px solid rgba(232,224,208,0.07)"}}>
-        <div style={{
-          padding:`${isMob?"48px":"80px"} ${px} ${isMob?"28px":"44px"}`,
-          display:"flex", alignItems: isMob ? "flex-start" : "flex-end",
-          justifyContent:"space-between",
-          flexDirection: isMob ? "column" : "row",
-          gap:"16px",
-        }}>
-          <div>
-            <span className="sec-lbl">— Kollekciya 2024</span>
-            <h2 className="sec-h2">Premium<br/><em>Mahsulotlar</em></h2>
-          </div>
-          {!isMob && (
-            <p style={{
-              fontSize:"0.6rem", lineHeight:2,
-              color:"rgba(232,224,208,0.3)",
-              maxWidth:"280px", textAlign:"right",
-              letterSpacing:"0.04em",
-            }}>
-              Har bir mahsulot qo'lda tanlab olingan. Eng yaxshi matolar, eng yaxshi tikuvchilar.
-            </p>
-          )}
-        </div>
-        <ProductShowcase isMob={isMob} isTab={isTab} />
-      </section>
+      {/* ══ PRODUCTS — FULL SECTION ══ */}
+      <ProductsSection isMob={isMob} isTab={isTab} />
 
       {/* ══ DIVIDER ══ */}
       <div className="div-img" style={{width:"100%",height:isMob?"44vh":"62vh",minHeight:"200px",position:"relative",overflow:"hidden"}}>
@@ -2744,14 +3199,10 @@ export default function Raffini() {
       {/* ══ WORKERS ══ */}
       <section id="workers" style={{padding:`${isMob?"64px":"112px"} ${px} 0`}}>
         <div style={{maxWidth:"1360px",margin:"0 auto"}}>
-          <span className="sec-lbl">— Jamoamiz</span>
-          <h2 className="sec-h2" style={{marginBottom:isMob?"36px":"64px"}}>Bizning<br/><em>Ishchilarimiz</em></h2>
+          <span style={{fontSize:"0.44rem",letterSpacing:"0.5em",textTransform:"uppercase",color:"rgba(232,224,208,0.18)",display:"block",marginBottom:"20px"}}>— Jamoamiz</span>
+          <h2 style={{fontFamily:"'EB Garamond',serif",fontSize:"clamp(2.2rem,5vw,5rem)",fontWeight:400,color:"#E8E0D0",lineHeight:0.92,marginBottom:isMob?"36px":"64px"}}>Bizning<br/><em>Ishchilarimiz</em></h2>
         </div>
-        <div style={{
-          display:"grid",
-          gridTemplateColumns:`repeat(${isMob?"2":isTab?"3":"6"},1fr)`,
-          gap:"1px",background:"rgba(232,224,208,0.06)",
-        }}>
+        <div style={{display:"grid",gridTemplateColumns:`repeat(${isMob?"2":isTab?"3":"6"},1fr)`,gap:"1px",background:"rgba(232,224,208,0.06)"}}>
           {WORKERS.map(w=>(
             <div key={w.name} className="wcard">
               <img src={w.img} alt={w.name} className="wimg" loading="lazy"/>
@@ -2764,14 +3215,10 @@ export default function Raffini() {
       {/* ══ MAP ══ */}
       <section id="location" style={{padding:`${isMob?"64px":"112px"} ${px}`}}>
         <div style={{maxWidth:"1360px",margin:"0 auto"}}>
-          <span className="sec-lbl">— O'zbekiston bo'ylab</span>
-          <h2 className="sec-h2" style={{marginBottom:isMob?"36px":"64px"}}>Filiallar<br/><em>Joylashuvi</em></h2>
+          <span style={{fontSize:"0.44rem",letterSpacing:"0.5em",textTransform:"uppercase",color:"rgba(232,224,208,0.18)",display:"block",marginBottom:"20px"}}>— O'zbekiston bo'ylab</span>
+          <h2 style={{fontFamily:"'EB Garamond',serif",fontSize:"clamp(2.2rem,5vw,5rem)",fontWeight:400,color:"#E8E0D0",lineHeight:0.92,marginBottom:isMob?"36px":"64px"}}>Filiallar<br/><em>Joylashuvi</em></h2>
         </div>
-        <div style={{
-          display:"grid",
-          gridTemplateColumns:isTab?"1fr":"1.4fr 1fr",
-          gap:"2px",background:"rgba(232,224,208,0.06)",
-        }}>
+        <div style={{display:"grid",gridTemplateColumns:isTab?"1fr":"1.4fr 1fr",gap:"2px",background:"rgba(232,224,208,0.06)"}}>
           <div style={{background:"#0E0D0B",overflow:"hidden",minHeight:isMob?"300px":"400px",height:isTab?"360px":"auto"}}>
             <LeafletMap activeId={activePin} onSelect={setActivePin}/>
           </div>
@@ -2781,8 +3228,7 @@ export default function Raffini() {
             </span>
             <div>
               {BRANCHES.map((b,i)=>(
-                <div key={b.id} className={`br-item${activePin===b.id?" act":""}`}
-                  onClick={()=>setActivePin(activePin===b.id?null:b.id)}>
+                <div key={b.id} className={`br-item${activePin===b.id?" act":""}`} onClick={()=>setActivePin(activePin===b.id?null:b.id)}>
                   <span className="br-num">0{i+1}</span>
                   <div style={{flex:1}}>
                     <span className="br-city">{b.city}</span>
@@ -2795,9 +3241,22 @@ export default function Raffini() {
             {activeBranch&&(
               <div className="br-prev">
                 <img src={activeBranch.img} alt={activeBranch.city}/>
-                <div className="br-prev-info">
+                <div style={{padding:"10px 0 0"}}>
                   <span className="br-prev-name">{activeBranch.name}</span>
-                  <span className="br-prev-addr">{activeBranch.addr}<br/>{activeBranch.phone}</span>
+                  <span style={{fontSize:"0.52rem",color:"rgba(232,224,208,0.3)",lineHeight:1.7,display:"block"}}>
+                    {activeBranch.addr}<br/>{activeBranch.phone}
+                  </span>
+                  <div style={{marginTop:"8px"}}>
+                    <span style={{fontSize:"0.44rem",letterSpacing:"0.22em",textTransform:"uppercase",color:"rgba(232,224,208,0.2)"}}>
+                      {(() => {
+                        const wh = WORKING_HOURS[activeBranch.id];
+                        const jsDay = new Date().getDay();
+                        const todayI = jsDay === 0 ? 6 : jsDay - 1;
+                        const s = wh.schedule[todayI];
+                        return s ? `Bugun: ${s.open} – ${s.close}` : "Bugun yopiq";
+                      })()}
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
@@ -2808,8 +3267,8 @@ export default function Raffini() {
       {/* ══ GALLERY ══ */}
       <section id="branches" style={{paddingBottom:0}}>
         <div style={{padding:`${isMob?"64px":"96px"} ${px} ${isMob?"36px":"44px"}`}}>
-          <span className="sec-lbl">— Do'konlarimiz</span>
-          <h2 className="sec-h2" style={{marginBottom:0}}>Filiallar<br/><em>Galereyasi</em></h2>
+          <span style={{fontSize:"0.44rem",letterSpacing:"0.5em",textTransform:"uppercase",color:"rgba(232,224,208,0.18)",display:"block",marginBottom:"20px"}}>— Do'konlarimiz</span>
+          <h2 style={{fontFamily:"'EB Garamond',serif",fontSize:"clamp(2.2rem,5vw,5rem)",fontWeight:400,color:"#E8E0D0",lineHeight:0.92}}>Filiallar<br/><em>Galereyasi</em></h2>
         </div>
         {isMob ? (
           <div style={{display:"flex",flexDirection:"column",gap:"2px"}}>
@@ -2857,22 +3316,16 @@ export default function Raffini() {
       </section>
 
       {/* ══ CTA ══ */}
-      <div style={{
-        padding:`${isMob?"76px":"130px"} ${px}`,
-        borderTop:"1px solid rgba(232,224,208,0.07)",
-        textAlign:"center",
-      }}>
+      <div style={{padding:`${isMob?"76px":"130px"} ${px}`,borderTop:"1px solid rgba(232,224,208,0.07)",textAlign:"center"}}>
         <div className="cta-pre">— Raffini · Est. 2018</div>
         <h2 className="cta-h2" style={{fontSize:`clamp(2.4rem,${isMob?"9":"8"}vw,6.5rem)`}}>
           Eng Yaxshi<br/><em>Kiyimni</em><br/>Tanlang
         </h2>
         <div style={{display:"flex",gap:"10px",alignItems:"center",justifyContent:"center",flexWrap:"wrap",flexDirection:isMob?"column":"row"}}>
-          <button className="btn-fill" style={isMob?{width:"100%",maxWidth:"260px"}:{}}
-            onClick={()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>
+          <button className="btn-fill" style={isMob?{width:"100%",maxWidth:"260px"}:{}} onClick={()=>document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>
             Kollekciya
           </button>
-          <button className="btn" style={isMob?{width:"100%",maxWidth:"260px"}:{}}
-            onClick={()=>document.getElementById("location")?.scrollIntoView({behavior:"smooth"})}>
+          <button className="btn" style={isMob?{width:"100%",maxWidth:"260px"}:{}} onClick={()=>document.getElementById("location")?.scrollIntoView({behavior:"smooth"})}>
             Filial Topish
           </button>
         </div>
@@ -2880,14 +3333,7 @@ export default function Raffini() {
 
       {/* ══ FOOTER ══ */}
       <footer style={{borderTop:"1px solid rgba(232,224,208,0.07)",padding:`${isMob?"44px":"68px"} ${px} ${isMob?"28px":"36px"}`}}>
-        <div style={{
-          display:"grid",
-          gridTemplateColumns:isMob?"1fr":isTab?"1fr 1fr":`2fr 1fr 1fr 1fr 1fr`,
-          gap:isMob?"24px":isTab?"28px":"38px",
-          maxWidth:"1360px",margin:"0 auto",
-          paddingBottom:isMob?"32px":"58px",
-          borderBottom:"1px solid rgba(232,224,208,0.07)",
-        }}>
+        <div style={{display:"grid",gridTemplateColumns:isMob?"1fr":isTab?"1fr 1fr":`2fr 1fr 1fr 1fr 1fr`,gap:isMob?"24px":isTab?"28px":"38px",maxWidth:"1360px",margin:"0 auto",paddingBottom:isMob?"32px":"58px",borderBottom:"1px solid rgba(232,224,208,0.07)"}}>
           <div>
             <span className="ft-logo">Raffini</span>
             <p className="ft-desc" style={{maxWidth:isMob?"100%":"248px"}}>
@@ -2924,17 +3370,10 @@ export default function Raffini() {
             </ul>
           </div>
         </div>
-
         <div style={{textAlign:"center",overflow:"hidden",padding:"36px 0 0",maxWidth:"1360px",margin:"0 auto"}}>
           <div className="ft-big-t" style={{fontSize:`clamp(3rem,${isMob?"14":"16"}vw,15rem)`}}>RAFFINI</div>
         </div>
-
-        <div style={{
-          maxWidth:"1360px",margin:"0 auto",paddingTop:"22px",
-          display:"flex",alignItems:isMob?"flex-start":"center",
-          justifyContent:"space-between",flexWrap:"wrap",
-          flexDirection:isMob?"column":"row",gap:"8px",
-        }}>
+        <div style={{maxWidth:"1360px",margin:"0 auto",paddingTop:"22px",display:"flex",alignItems:isMob?"flex-start":"center",justifyContent:"space-between",flexWrap:"wrap",flexDirection:isMob?"column":"row",gap:"8px"}}>
           <span className="ft-copy">© 2024 Raffini. Barcha huquqlar himoyalangan.</span>
           {!isMob && <span className="ft-mid">RAFFINI · UZ</span>}
           <div className="ft-pol"><a href="#">Maxfiylik</a><a href="#">Shartlar</a></div>
